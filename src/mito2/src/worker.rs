@@ -520,6 +520,15 @@ impl WorkerGroup {
             .flat_map(|worker| worker.regions.list_regions())
     }
 
+    /// Upgrades each weak reference only while its instance is still registered.
+    pub(crate) fn registered_regions(&self) -> impl Iterator<Item = MitoRegionRef> + '_ {
+        self.region_weak_refs().filter_map(|weak| {
+            let region = weak.upgrade()?;
+            self.get_region(region.region_id)
+                .filter(|current| Arc::ptr_eq(current, &region))
+        })
+    }
+
     pub(crate) fn region_weak_refs(&self) -> impl Iterator<Item = Weak<MitoRegion>> + use<'_> {
         self.workers
             .iter()
@@ -768,7 +777,7 @@ pub async fn write_cache_from_config(
     intermediate_manager: IntermediateManager,
     upload_store_wrapper: Option<WriteCacheUploadStoreWrapperRef>,
 ) -> Result<Option<WriteCacheRef>> {
-    if !config.enable_write_cache {
+    if !config.enable_write_cache.unwrap_or(false) {
         return Ok(None);
     }
 
