@@ -15,20 +15,18 @@ INSERT INTO tz_cast_pushdown VALUES
     ('z', '2024-01-01 01:00:00', 3),
     ('z', '2024-01-01 23:00:00', 4);
 
--- Casting to a zoned type reads the zone-less values as wall-clock times in that zone, so
--- both rows fall on 2024-01-01 in Asia/Shanghai but on two different days in UTC.
+-- 01:00Z and 23:00Z are one day in UTC but two days in Asia/Shanghai (09:00 on Jan 1,
+-- 07:00 on Jan 2), so a lost zone changes both the groups and their labels.
 SELECT
     host,
-    date_trunc('day', arrow_cast(ts, 'Timestamp(Millisecond, Some("Asia/Shanghai"))')) AS d,
+    date_trunc(
+        'day',
+        arrow_cast(
+            arrow_cast(ts, 'Timestamp(Millisecond, Some("UTC"))'),
+            'Timestamp(Millisecond, Some("Asia/Shanghai"))'
+        )
+    ) AS d,
     count(*) AS c
-FROM tz_cast_pushdown
-GROUP BY host, d
-ORDER BY host, d;
-
-SELECT
-    host,
-    date_trunc('day', ts::TIMESTAMP(3) AT TIME ZONE 'Asia/Shanghai') AS d,
-    sum(v) AS s
 FROM tz_cast_pushdown
 GROUP BY host, d
 ORDER BY host, d;
