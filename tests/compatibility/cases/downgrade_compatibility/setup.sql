@@ -134,3 +134,17 @@ INSERT INTO t_fulltext_rollback VALUES
     (3, 'Error: timeout');
 
 ADMIN FLUSH_TABLE('t_fulltext_rollback');
+
+CREATE TABLE t_zoned_view (
+    ts TIMESTAMP(3) TIME INDEX,
+    v DOUBLE
+);
+
+INSERT INTO t_zoned_view VALUES ('2024-01-01 01:00:00', 1), ('2024-01-01 23:00:00', 2);
+
+CREATE VIEW v_zoned_days AS
+SELECT
+    date_trunc('day', (ts AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Shanghai') AS d,
+    count(*) AS c
+FROM t_zoned_view
+GROUP BY d;

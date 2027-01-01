@@ -32,3 +32,6 @@ SELECT count(*) FROM t_fulltext_rollback WHERE matches_term(lower(msg), 'could')
 -- Every file is counted from its rebuilt native positions.
 -- SQLNESS REPLACE (?s).*("term_count":\{[^}]*\}).* ${1}
 EXPLAIN ANALYZE VERBOSE SELECT count(*) FROM t_fulltext_rollback WHERE matches_term(lower(msg), 'could not');
+
+-- The view saved before the rollback keeps its Asia/Shanghai zone.
+SELECT d, c FROM v_zoned_days ORDER BY d;

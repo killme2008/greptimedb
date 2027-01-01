@@ -1,0 +1,27 @@
+-- The older release saved the zone as UTC, and the view still reads it as UTC.
+SELECT host, d, c FROM zoned_days_old ORDER BY host, d;
+
++------+----------------------+---+
+| host | d                    | c |
++------+----------------------+---+
+| a    | 2024-01-01T00:00:00Z | 2 |
++------+----------------------+---+
+
+CREATE VIEW zoned_days_new AS
+SELECT
+    host,
+    date_trunc('day', (ts AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Shanghai') AS d,
+    count(*) AS c
+FROM zoned_view_metrics
+GROUP BY host, d;
+
+Affected Rows: 0
+
+SELECT host, d, c FROM zoned_days_new ORDER BY host, d;
+
++------+---------------------------+---+
+| host | d                         | c |
++------+---------------------------+---+
+| a    | 2024-01-01T00:00:00+08:00 | 1 |
+| a    | 2024-01-02T00:00:00+08:00 | 1 |
++------+---------------------------+---+

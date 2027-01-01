@@ -87,3 +87,6 @@ ADMIN COMPACT_TABLE('t_fulltext_native_downgrade');
 SELECT count(*) FROM information_schema.ssts_manifest WHERE table_id = (SELECT table_id FROM information_schema.tables WHERE table_name = 't_fulltext_native_downgrade');
 
 SELECT ts, msg FROM t_fulltext_native_downgrade WHERE matches_term(lower(msg), 'error') ORDER BY ts;
+
+-- `v_zoned_days` is not queried here: the older binary rejects its plan with "Unsupported
+-- Substrait user defined type", and the runner cannot expect an error.

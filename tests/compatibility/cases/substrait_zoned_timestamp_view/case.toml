@@ -1,0 +1,8 @@
+name = "substrait_zoned_timestamp_view"
+reason = "Verify a view saved by a release that encoded every zoned timestamp as UTC in Substrait returns the same rows after the upgrade, while a view saved by the current binary keeps its Asia/Shanghai zone."
+introduced_by = "fix(substrait): keep the time zone of zoned timestamps"
+topologies = ["distributed", "standalone"]
+from_range = ["<v1.4.0"]
+to_range = [">=v1.4.0"]
+features = ["view", "substrait", "timestamp"]
+owner = "query"

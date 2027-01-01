@@ -116,3 +116,13 @@ SELECT count(*) FROM t_fulltext_rollback WHERE matches_term(lower(msg), 'could')
 EXPLAIN ANALYZE VERBOSE SELECT count(*) FROM t_fulltext_rollback WHERE matches_term(lower(msg), 'could not');
 
 "term_count":{"files_proven":12, "rows_proven":7, "files_undecided":0}
+
+-- The view saved before the rollback keeps its Asia/Shanghai zone.
+SELECT d, c FROM v_zoned_days ORDER BY d;
+
++---------------------------+---+
+| d                         | c |
++---------------------------+---+
+| 2024-01-01T00:00:00+08:00 | 1 |
+| 2024-01-02T00:00:00+08:00 | 1 |
++---------------------------+---+
